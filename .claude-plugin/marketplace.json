@@ -1,0 +1,12 @@
+{
+  "name": "j2gis",
+  "description": "Скилы для 3D-моделирования",
+  "owner": { "name": "J2GIS" },
+  "plugins": [
+    {
+      "name": "3d-design-skills",
+      "source": "./",
+      "description": "Размеры покупных деталей для 3D-моделей: микросервы и их качалки"
+    }
+  ]
+}

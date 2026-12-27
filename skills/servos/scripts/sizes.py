@@ -1,0 +1,98 @@
+"""Размеры серв и качалок из соседних папок: <серва>/sizes.toml.
+
+python sizes.py                         проверить файлы и показать список записей
+python sizes.py servo.mg90d             одна запись, самые ненадёжные размеры сверху
+python sizes.py --compare devices.toml  чем копия записей в проекте отличается от базы
+"""
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KINDS = ("замер", "паспорт", "чертёж", "масштаб", "фото", "аналог", "типовое")   # от надёжного к ненадёжному
+NO_LINK = ("замер", "аналог", "типовое")
+
+
+def load():
+    """Все записи базы: "servo.mg90d" -> таблица из файла."""
+    out = {}
+    for path in sorted(ROOT.glob("*/sizes.toml")):
+        for group, items in tomllib.loads(path.read_text(encoding="utf-8")).items():
+            for name, rec in items.items():
+                key = f"{group}.{name}"
+                if key in out:
+                    sys.exit(f"{key} записан дважды, второй раз в {path}")
+                out[key] = rec
+    return out
+
+
+def sizes(rec):
+    """Только строки размеров: имя -> [значение, мин, макс, откуда, что это]."""
+    return {k: v for k, v in rec.items() if isinstance(v, list)}
+
+
+def problems(data):
+    out = []
+    for key, rec in data.items():
+        for name, row in sizes(rec).items():
+            if len(row) != 5:
+                out.append(f"{key}.{name}: нужно 5 полей, а их {len(row)}")
+                continue
+            value, low, high, kind, _ = row
+            if not low <= value <= high:
+                out.append(f"{key}.{name}: {value} вне границ {low}..{high}")
+            if kind not in KINDS:
+                out.append(f"{key}.{name}: неизвестная метка {kind!r}")
+            elif kind not in NO_LINK and {"масштаб": "чертёж"}.get(kind, kind) not in rec.get("links", {}):
+                out.append(f"{key}.{name}: метка {kind!r} без ссылки")
+        if "horn" in rec and rec["horn"] not in data:
+            out.append(f"{key}: нет качалки {rec['horn']}")
+    return out
+
+
+def show(key, rec):
+    print(f"{key}: {rec['title']}")
+    for name, (value, low, high, kind, what) in sorted(sizes(rec).items(), key=lambda i: -KINDS.index(i[1][3])):
+        print(f"  {name:<15}{value:>6}  {low:>5} .. {high:<5}  {kind:<8} {what}")
+    for table in ("photo", "spec", "links"):
+        for name, value in rec.get(table, {}).items():
+            print(f"  {table}.{name}: {value}")
+
+
+def compare(data, path):
+    """Строки, которые в проекте не такие, как в базе. Записи, которых нет в базе, не трогает."""
+    diff = []
+    for group, items in tomllib.loads(Path(path).read_text(encoding="utf-8")).items():
+        for name, rec in items.items() if isinstance(items, dict) else ():
+            key = f"{group}.{name}"
+            if key not in data or not isinstance(rec, dict):
+                continue
+            here, there = sizes(data[key]), sizes(rec)
+            for row in sorted(here.keys() | there.keys()):
+                if here.get(row) != there.get(row):
+                    diff.append(f"{key}.{row}\n    база   {here.get(row, 'нет')}\n    проект {there.get(row, 'нет')}")
+    return diff
+
+
+def main(args):
+    data = load()
+    if args[:1] == ["--compare"] and len(args) == 2:
+        diff = compare(data, args[1])
+        print("\n".join(diff) if diff else "Копия совпадает с базой")
+        return not diff
+    if args:
+        if unknown := [a for a in args if a not in data]:
+            sys.exit(f"нет записи {', '.join(unknown)}, есть: {', '.join(data)}")
+        for key in args:
+            show(key, data[key])
+        return True
+    for key, rec in data.items():
+        print(f"{key:<20}{rec['title']}, размеров: {len(sizes(rec))}")
+    bad = problems(data)
+    print("\n".join(bad) if bad else "Ошибок нет")
+    return not bad
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(not main(sys.argv[1:]))
