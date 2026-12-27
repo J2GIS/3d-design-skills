@@ -2,24 +2,18 @@
 
 python servo.py mg90d sg90     пишет <серва>/servo.png
 
-Цвет размера показывает, насколько ему можно верить, см. TONES. Нужен matplotlib.
+Цвет размера показывает, насколько ему можно верить, см. WORDS. Нужен matplotlib.
 """
 import sys
 
 import matplotlib.pyplot as plt
 
-from horns import BLUE, FILL, GREY, INK, Sheet, num
+from horns import FILL, GREY, HUB, INK, TONES, Sheet, num, tone
 from sizes import ROOT, load, sizes
 
-ORANGE = "#c2570c"
-TONES = [(INK, ("замер", "паспорт", "чертёж"), "чёрным: замер, паспорт или подпись на чертеже"),
-         (BLUE, ("масштаб", "фото"), "синим: снято по пикселям с чертежа или фото"),
-         (ORANGE, ("аналог", "типовое"), "оранжевым: взято у похожей сервы или обычное значение, лучше промерить")]
+WORDS = ("чёрным: замер, паспорт или подпись на чертеже", "синим: снято по пикселям с чертежа или фото",
+         "оранжевым: взято у похожей сервы или обычное значение, лучше промерить")
 K = 3
-
-
-def tone(row):
-    return next(c for c, kinds, _ in TONES if row[3] in kinds)
 
 
 def draw(name, rec):
@@ -29,8 +23,8 @@ def draw(name, rec):
     s = Sheet()
     s.text(12, 199, f"Корпус {name.upper()}", size=16, weight="bold")
     s.text(12, 191.5, "Масштаб 3:1, размеры в мм, высоты от дна корпуса. Рядом с числом имя строки в sizes.toml")
-    for i, (col, _, words) in enumerate(TONES):
-        s.text(285, 199.5 - 5.5 * i, words, col, ha="right")
+    for i, words in enumerate(WORDS):
+        s.text(285, 199.5 - 5.5 * i, words, TONES[i][0], ha="right")
 
     def rect(x0, y0, x1, y1, fill=FILL):
         s.ax.fill([x0, x1, x1, x0], [y0, y0, y1, y1], color=fill, lw=0, zorder=2)
@@ -63,14 +57,16 @@ def draw(name, rec):
     s.dim_v(yb, Y(v["tab_bottom"]), left - 7, label("tab_bottom"), c["tab_bottom"], left)
     s.dim_v(yb, Y(v["tower_top"]), left - 15, label("tower_top"), c["tower_top"], X(shaft - v["bump_reach"]))
     s.dim_v(yb, Y(v["spline_top"]), left - 23, label("spline_top"), c["spline_top"], X(shaft))
-    s.dim_v(yb, Y(v["body_top"]), X(tab) + 14, label("body_top"), c["body_top"], X(0))
+    s.dim_v(yb, Y(v["body_top"]), X(tab) + 24, label("body_top"), c["body_top"], X(0))
     s.dim_h(X(shaft), X(0), Y(v["spline_top"]) + 7, label("shaft_off"), c["shaft_off"], Y(v["spline_top"]), Y(v["body_top"]))
     t0, t1, x = Y(v["tab_bottom"]), Y(v["tab_bottom"] + v["tab_t"]), X(tab) + 4
     for y, way in ((t0, 1), (t1, -1)):
         s.line([x, x], [y, y - way * 6], c["tab_t"], 0.16, zorder=4)
         s.arrow(x, y, 0, way, c["tab_t"])
-    s.text(x - 1, t1 + 8, label("tab_t"), c["tab_t"], ha="center")
-    s.leader(X(2.2), Y(v["cable_z"]), X(0) + 4.5, Y(v["cable_z"]) - 5, label("cable_z"), c["cable_z"])
+    clear = abs(t1 + 8 - Y(v["body_top"])) > 2                           # иначе число ляжет на выноску body_top
+    s.text(x - 1, t1 + 8 if clear else t0 - 8, label("tab_t"), c["tab_t"], ha="center")
+    s.dim_v(yb, Y(v["cable_z"]), X(tab) + 3.5, "", c["cable_z"], X(3))          # до середины провода
+    s.text(X(tab) + 5, (yb + Y(v["cable_z"])) / 2, label("cable_z"), c["cable_z"])
 
     # вид сверху: правый торец корпуса в x = xr, ось сервы в y = yt
     xr, yt = 268, 140
@@ -79,7 +75,7 @@ def draw(name, rec):
     rect(X(-v["body_l"]), y0, X(0), y1)
     circle = lambda x, d, fill, z=3: s.ax.add_patch(plt.Circle((X(x), yt), K * d / 2, fc=fill, ec=INK, lw=0.35 * 72 / 25.4, zorder=z))
     circle(shaft - v["bump_reach"] + v["bump_d"] / 2, v["bump_d"], FILL)
-    circle(shaft, v["tower_d"], "#d9d9d5")
+    circle(shaft, v["tower_d"], HUB)
     circle(shaft, v["spline_d"], "white")
     for side in (-1, 1):
         circle(mid + side * half, v["hole_d"], "white")
@@ -96,7 +92,7 @@ def draw(name, rec):
     y = 104
     s.text(184, y, "Чему верить меньше всего", size=10, weight="bold")
     s.text(284, y, "значение, от и до", GREY, 8, "right")
-    order = [k for _, kinds, _ in reversed(TONES) for k in row if row[k][3] in kinds and tone(row[k]) != INK]
+    order = [k for _, kinds in reversed(TONES) for k in row if row[k][3] in kinds and tone(row[k]) != INK]
     for key in order[:16]:
         y -= 4.6
         value, low, high, kind, _ = row[key]
