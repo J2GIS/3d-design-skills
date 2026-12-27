@@ -79,6 +79,14 @@ def draw(name, rec, screws):
     circle(shaft, v["spline_d"], "white")
     for side in (-1, 1):
         circle(mid + side * half, v["hole_d"], "white")
+        if "tab_slot" in v:                                              # прорезь от отверстия наружу
+            hw, edge = K * v["tab_slot"] / 2, X(mid + side * v["tab_l"] / 2)
+            start = X(mid + side * (half + ((v["hole_d"] / 2) ** 2 - (v["tab_slot"] / 2) ** 2) ** 0.5))
+            s.ax.fill([start - side * 0.6, edge + side * 0.3, edge + side * 0.3, start - side * 0.6], [yt - hw, yt - hw, yt + hw, yt + hw], color="white", lw=0, zorder=4)
+            for q in (yt - hw, yt + hw):
+                s.line([start, edge], [q, q], zorder=5)
+    if "tab_slot" in v:
+        s.leader(X(tab) - 1.2, yt - K * v["tab_slot"] / 2, X(tab) - 17, y0 - 5, label("tab_slot"), c["tab_slot"])
     s.dim_v(y0, y1, X(tab) + 8, label("body_w"), c["body_w"], X(tab))
     far = shaft - v["bump_reach"]
     s.dim_h(X(far), X(shaft), y0 - 8, label("bump_reach"), c["bump_reach"], yt)

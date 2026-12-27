@@ -14,6 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 
+from geometry import arms
 from sizes import ROOT, load
 
 INK, BLUE, ORANGE, FILL, GREY = "#111111", "#1f5fd0", "#c2570c", "#e9e9e6", "#8a8a8a"
@@ -27,46 +28,9 @@ def num(x, digits=2):
 
 
 def tone(row):
+    if row[3] == "снимок" and row[2] - row[1] > 0.6:                     # грубая оценка, а не размер
+        return ORANGE
     return next(c for c, kinds in TONES if row[3] in kinds)
-
-
-class Arm:
-    """Плечо: направление, вылет от оси, ширина у втулки и у кончика, отверстия и их диаметр."""
-
-    def __init__(self, angle, tip, w_hub, w_tip, r_hub, hole1, step, count, d):
-        self.angle, self.tip, self.w_hub, self.w_tip, self.r_hub = angle, tip, w_hub, w_tip, r_hub
-        self.holes = [hole1 + i * step for i in range(count)]
-        self.d = [d] * count
-        self.round_r = tip - w_tip / 2          # где начинается скругление
-
-    def turn(self, x, y):
-        a = self.angle * pi / 180
-        return x * cos(a) - y * sin(a), x * sin(a) + y * cos(a)
-
-    def outline(self):
-        r = self.w_tip / 2
-        arc = [(self.round_r + r * sin(t), r * cos(t)) for t in [i * pi / 40 for i in range(41)]]
-        m = (self.w_hub - self.w_tip) / 2 / (self.round_r - self.r_hub)       # край плеча: y = c - m * x
-        c = self.w_hub / 2 + m * self.r_hub
-        d = c * c * m * m - (1 + m * m) * (c * c - self.r_hub ** 2)
-        x0 = (c * m + max(d, 0) ** 0.5) / (1 + m * m)                         # где край выходит из окружности втулки
-        return [self.turn(x, y) for x, y in [(x0, c - m * x0), *arc, (x0, m * x0 - c)]]
-
-
-def arms(kind, h):
-    """Плечи качалки из записи справочника. h: имя размера -> значение."""
-    r = h["hub_d"] / 2
-    if kind == "single":
-        return [Arm(0, h["len"] - r, h["w_hub"], h["w_tip"], r, h["hole1_r"], h["hole_step"], h["holes"], h["hole_d"])]
-    if kind == "double":
-        return [Arm(a, h["len"] / 2, h["w_hub"], h["w_tip"], r, h["hole1_r"], h["hole_step"], h["holes"], h["hole_d"])
-                for a in (0, 180)]
-    side = [Arm(a, h["side_len"] / 2, h["side_w"], h["side_w"], r, h["side_hole1_r"], h["side_hole_step"],
-                h["side_holes"], h["hole_d"]) for a in (90, 270)]
-    return [Arm(0, h["short_r"], h["short_w_hub"], h["w_tip"], r, h["short_hole1_r"], h["hole_step"],
-                h["short_holes"], h["hole_d"]),
-            Arm(180, h["long_r"], h["long_w_hub"], h["w_tip"], r, h["long_hole1_r"], h["hole_step"],
-                h["long_holes"], h["hole_d"]), *side]
 
 
 class Sheet:
@@ -156,7 +120,7 @@ def dims_page(title, rec, tower_d):
     s.text(12, 199, title, size=16, weight="bold")
     s.text(12, 191.5, "Масштаб 4:1, мм, вид со стороны винта. Рядом с числом имя строки в sizes.toml")
     for i, words in enumerate(("чёрным: замер штангенциркулем", "синим: снято с фотографии, точность около 0,1 мм",
-                               "оранжевым: взято у похожей качалки или обычное значение, лучше промерить")):
+                               "оранжевым: взято у похожей качалки или грубая оценка, лучше промерить")):
         s.text(285, 199.5 - 5.5 * i, words, TONES[i][0], ha="right")
 
     for kind, cx, label in (("single", 42, "Односторонняя"), ("double", 208, "Двухплечая")):
@@ -221,8 +185,8 @@ def dims_page(title, rec, tower_d):
 
     centers(s, 190, 66, v)
     for i, line in enumerate(("screw_d и recess_d одинаковые у всех трёх, подписаны на single.",
-                              "Высоты не измерены ни у одной: у single и cross они",
-                              "взяты такими же, как у double.")):
+                              "Толщина и высоты сняты только с double, у single и cross",
+                              "взяты такими же.")):
         s.text(190, 34 - 4.5 * i, line, GREY, 8)
     return s.fig
 
