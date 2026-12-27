@@ -18,7 +18,7 @@ from sizes import ROOT, load
 
 INK, BLUE, ORANGE, FILL, GREY = "#111111", "#1f5fd0", "#c2570c", "#e9e9e6", "#8a8a8a"
 HUB = "#d9d9d5"
-TONES = [(INK, ("замер", "паспорт", "чертёж")), (BLUE, ("масштаб", "фото")), (ORANGE, ("аналог", "типовое"))]
+TONES = [(INK, ("замер", "паспорт", "чертёж")), (BLUE, ("снимок", "масштаб", "фото")), (ORANGE, ("аналог", "типовое"))]
 W, H = 297, 210                     # лист A4, мм
 
 
@@ -31,12 +31,12 @@ def tone(row):
 
 
 class Arm:
-    """Плечо: направление, вылет от оси, ширина у втулки и у кончика, отверстия и их диаметры."""
+    """Плечо: направление, вылет от оси, ширина у втулки и у кончика, отверстия и их диаметр."""
 
-    def __init__(self, angle, tip, w_hub, w_tip, r_hub, hole1, step, count, d, other=()):
+    def __init__(self, angle, tip, w_hub, w_tip, r_hub, hole1, step, count, d):
         self.angle, self.tip, self.w_hub, self.w_tip, self.r_hub = angle, tip, w_hub, w_tip, r_hub
         self.holes = [hole1 + i * step for i in range(count)]
-        self.d = [dict(other).get(i + 1, d) for i in range(count)]
+        self.d = [d] * count
         self.round_r = tip - w_tip / 2          # где начинается скругление
 
     def turn(self, x, y):
@@ -57,8 +57,7 @@ def arms(kind, h):
     """Плечи качалки из записи справочника. h: имя размера -> значение."""
     r = h["hub_d"] / 2
     if kind == "single":
-        return [Arm(0, h["len"] - r, h["w_hub"], h["w_tip"], r, h["hole1_r"], h["hole_step"], h["holes"], h["hole_d"],
-                    {6: h["hole6_d"]})]
+        return [Arm(0, h["len"] - r, h["w_hub"], h["w_tip"], r, h["hole1_r"], h["hole_step"], h["holes"], h["hole_d"])]
     if kind == "double":
         return [Arm(a, h["len"] / 2, h["w_hub"], h["w_tip"], r, h["hole1_r"], h["hole_step"], h["holes"], h["hole_d"])
                 for a in (0, 180)]
@@ -156,7 +155,7 @@ def dims_page(title, rec, tower_d):
     v = {kind: {n: row[0] for n, row in rec[kind].items() if isinstance(row, list)} for kind in rec}
     s.text(12, 199, title, size=16, weight="bold")
     s.text(12, 191.5, "Масштаб 4:1, мм, вид со стороны винта. Рядом с числом имя строки в sizes.toml")
-    for i, words in enumerate(("чёрным: замер штангенциркулем", "синим: снято с фотографии, точность около 0,15 мм",
+    for i, words in enumerate(("чёрным: замер штангенциркулем", "синим: снято с фотографии, точность около 0,1 мм",
                                "оранжевым: взято у похожей качалки или обычное значение, лучше промерить")):
         s.text(285, 199.5 - 5.5 * i, words, TONES[i][0], ha="right")
 
@@ -176,8 +175,7 @@ def dims_page(title, rec, tower_d):
         s.dim_in(cx + k * a.r_hub + 1.2, cy - w, cy + w, tag("w_hub"), c["w_hub"], below=False)
         if kind == "single":
             at = lambda i: cx + k * a.holes[i]
-            s.leader(at(1), cy, at(1) + 8.5, cy + 19.5, f"{h['holes']} holes, Ø{num(h['hole_d'])} hole_d", c["holes"])
-            s.leader(at(5), cy, at(5) - 3, cy - 15.5, tag("hole6_d", "Ø"), c["hole6_d"], "right")
+            s.leader(at(5), cy, at(5) - 3, cy - 15.5, f"{h['holes']} holes, Ø{num(h['hole_d'])} hole_d", c["holes"], "right")
             s.dim_v(cy - k * h["hub_d"] / 2, cy + k * h["hub_d"] / 2, left - 8, tag("hub_d", "Ø"), c["hub_d"], cx)
             for key, x, y in (("recess_d", 36, cy - 19.5), ("screw_d", 39.5, cy - 25.5)):
                 r = k * h[key] / 2 * 0.7071
@@ -269,10 +267,10 @@ def centers(s, x, y, v):
 
 
 def compare_table(s, x, y, rec):
-    """Замер рядом с тем же размером по фото."""
-    s.text(x, y, "Замер и фото", size=10, weight="bold")
-    s.text(x + 62, y, "замер", GREY, 8, "right")
-    s.text(x + 66, y, "фото", GREY, 8)
+    """Размеры из базы рядом с теми же размерами на фото комплекта MG90S."""
+    s.text(x, y, "Сверка с MG90S", size=10, weight="bold")
+    s.text(x + 62, y, "база", GREY, 8, "right")
+    s.text(x + 66, y, "фото MG90S", GREY, 8)
     for kind in rec:
         for i, (key, seen) in enumerate(rec[kind]["photo"].items()):
             y -= 4.5

@@ -1,4 +1,4 @@
-"""Размеры серв и качалок из соседних папок: <серва>/sizes.toml.
+"""Размеры серв, качалок и винтов из соседних папок: <серва>/sizes.toml.
 
 python sizes.py                         проверить файлы и показать список записей
 python sizes.py servo.mg90d             одна запись, самые ненадёжные размеры сверху
@@ -9,8 +9,8 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KINDS = ("замер", "паспорт", "чертёж", "масштаб", "фото", "аналог", "типовое")   # от надёжного к ненадёжному
-NO_LINK = ("замер", "аналог", "типовое")
+KINDS = ("замер", "снимок", "паспорт", "чертёж", "масштаб", "фото", "аналог", "типовое")   # от надёжного к ненадёжному
+NO_LINK = ("замер", "снимок", "аналог", "типовое")
 
 
 def load():
@@ -45,8 +45,9 @@ def problems(data):
                 out.append(f"{key}.{name}: неизвестная метка {kind!r}")
             elif kind not in NO_LINK and {"масштаб": "чертёж"}.get(kind, kind) not in rec.get("links", {}):
                 out.append(f"{key}.{name}: метка {kind!r} без ссылки")
-        if "horn" in rec and rec["horn"] not in data:
-            out.append(f"{key}: нет качалки {rec['horn']}")
+        for ref in ("horn", "tab_screw", "shaft_screw"):
+            if ref in rec and rec[ref] not in data:
+                out.append(f"{key}: нет записи {rec[ref]}")
     return out
 
 
