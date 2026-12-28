@@ -30,7 +30,7 @@ description: Размеры микросерв MG90D, MG90S, SG90 и EMAX ES08MA
 Быстро посмотреть одну запись, ненадёжные размеры сверху:
 
 ```
-python "${CLAUDE_SKILL_DIR}/scripts/sizes.py" servo.mg90d horn.mg90d_double
+python "${CLAUDE_SKILL_DIR}/../../scripts/sizes.py" servo.mg90d horn.mg90d_double
 ```
 
 ## Готовые модели
@@ -121,7 +121,7 @@ python "${CLAUDE_SKILL_DIR}/scripts/sizes.py" servo.mg90d horn.mg90d_double
 2. Проверь файлы, перерисуй чертежи (нужен matplotlib) и перестрой модели (нужен build123d):
 
    ```
-   python "${CLAUDE_SKILL_DIR}/scripts/sizes.py"
+   python "${CLAUDE_SKILL_DIR}/../../scripts/sizes.py"
    python "${CLAUDE_SKILL_DIR}/scripts/horns.py" mg90d
    python "${CLAUDE_SKILL_DIR}/scripts/servo.py" mg90d
    python "${CLAUDE_SKILL_DIR}/scripts/model.py" mg90d
@@ -129,8 +129,8 @@ python "${CLAUDE_SKILL_DIR}/scripts/sizes.py" servo.mg90d horn.mg90d_double
 
 3. Убери измеренное из списка "Что промерить" в `research.md`.
 4. Если в проекте лежит копия этих записей, сравни её с базой и поправь:
-   `python "${CLAUDE_SKILL_DIR}/scripts/sizes.py" --compare путь/к/devices.toml`. Копия нужна, чтобы готовая модель
-   не менялась сама от правки в базе.
+   `python "${CLAUDE_SKILL_DIR}/../../scripts/sizes.py" --compare ПУТЬ`, где ПУТЬ это файл или папка с копиями. Копия
+   нужна, чтобы готовая модель не менялась сама от правки в базе.
 
 ## Если есть только фото
 

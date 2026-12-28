@@ -1,14 +1,14 @@
-"""Размеры серв, качалок и винтов из соседних папок: <серва>/sizes.toml.
+"""Размеры всех деталей базы из файлов skills/<тип>/<модель>/sizes.toml. Общая для всех скилов.
 
-python sizes.py                         проверить файлы и показать список записей
-python sizes.py servo.mg90d             одна запись, самые ненадёжные размеры сверху
-python sizes.py --compare devices.toml  чем копия записей в проекте отличается от базы
+python sizes.py                   проверить файлы и показать список записей
+python sizes.py servo.mg90d       одна запись, самые ненадёжные размеры сверху
+python sizes.py --compare ПУТЬ    чем копия записей в проекте отличается от базы, ПУТЬ это файл или папка с toml
 """
 import sys
 import tomllib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+SKILLS = Path(__file__).resolve().parent.parent / "skills"
 KINDS = ("замер", "снимок", "паспорт", "чертёж", "масштаб", "фото", "аналог", "типовое")   # от надёжного к ненадёжному
 NO_LINK = ("замер", "снимок", "аналог", "типовое")
 
@@ -16,7 +16,7 @@ NO_LINK = ("замер", "снимок", "аналог", "типовое")
 def load():
     """Все записи базы: "servo.mg90d" -> таблица из файла."""
     out = {}
-    for path in sorted(ROOT.glob("*/sizes.toml")):
+    for path in sorted(SKILLS.glob("*/*/sizes.toml")):
         for group, items in tomllib.loads(path.read_text(encoding="utf-8")).items():
             for name, rec in items.items():
                 key = f"{group}.{name}"
@@ -62,16 +62,17 @@ def show(key, rec):
 
 def compare(data, path):
     """Строки, которые в проекте не такие, как в базе. Записи, которых нет в базе, не трогает."""
-    diff = []
-    for group, items in tomllib.loads(Path(path).read_text(encoding="utf-8")).items():
-        for name, rec in items.items() if isinstance(items, dict) else ():
-            key = f"{group}.{name}"
-            if key not in data or not isinstance(rec, dict):
-                continue
-            here, there = sizes(data[key]), sizes(rec)
-            for row in sorted(here.keys() | there.keys()):
-                if here.get(row) != there.get(row):
-                    diff.append(f"{key}.{row}\n    база   {here.get(row, 'нет')}\n    проект {there.get(row, 'нет')}")
+    diff, path = [], Path(path)
+    for file in sorted(path.rglob("*.toml")) if path.is_dir() else [path]:
+        for group, items in tomllib.loads(file.read_text(encoding="utf-8")).items():
+            for name, rec in items.items() if isinstance(items, dict) else ():
+                key = f"{group}.{name}"
+                if key not in data or not isinstance(rec, dict):
+                    continue
+                here, there = sizes(data[key]), sizes(rec)
+                for row in sorted(here.keys() | there.keys()):
+                    if here.get(row) != there.get(row):
+                        diff.append(f"{key}.{row}\n    база   {here.get(row, 'нет')}\n    проект {there.get(row, 'нет')}")
     return diff
 
 
@@ -88,7 +89,7 @@ def main(args):
             show(key, data[key])
         return True
     for key, rec in data.items():
-        print(f"{key:<20}{rec['title']}, размеров: {len(sizes(rec))}")
+        print(f"{key:<26}{rec['title']}, размеров: {len(sizes(rec))}")
     bad = problems(data)
     print("\n".join(bad) if bad else "Ошибок нет")
     return not bad

@@ -12,8 +12,8 @@ import sys
 
 from build123d import (Align, Box, Color, Compound, Cone, Cylinder, Polygon, Pos, Rot, export_step, extrude)
 
-from geometry import arms
-from sizes import ROOT, load, sizes
+from geometry import ROOT, arms
+from sizes import load, sizes
 
 UP, DOWN = (Align.CENTER, Align.CENTER, Align.MIN), (Align.CENTER, Align.CENTER, Align.MAX)
 PURPLE, STEEL, DARK, WHITE, CABLE = (Color(0.35, 0.20, 0.55), Color(0.75, 0.75, 0.78), Color(0.10, 0.10, 0.11),

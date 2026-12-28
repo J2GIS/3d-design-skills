@@ -14,8 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 
-from geometry import arms
-from sizes import ROOT, load
+from geometry import ROOT, arms
+from sizes import load
 
 INK, BLUE, ORANGE, FILL, GREY = "#111111", "#1f5fd0", "#c2570c", "#e9e9e6", "#8a8a8a"
 HUB = "#d9d9d5"

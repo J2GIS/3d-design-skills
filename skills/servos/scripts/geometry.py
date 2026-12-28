@@ -1,5 +1,10 @@
 """Форма качалок в плане: плечи, скругления и отверстия. Общая для чертежа (horns.py) и моделей (model.py)."""
+import sys
 from math import cos, pi, sin
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent                              # skills/servos
+sys.path.insert(0, str(ROOT.parent.parent / "scripts"))                    # здесь sizes.py, он общий для всех скилов
 
 
 class Arm:
