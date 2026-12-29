@@ -1,6 +1,6 @@
-"""Модели серв, качалок и винтов по sizes.toml в STEP: макеты для проверки посадки и зазоров.
+"""Модели серв, качалок и винтов по sizes.toml в STEP и STL: макеты для проверки посадки и зазоров.
 
-python model.py mg90d sg90     пишет <серва>/step/*.step
+python model.py mg90d sg90     пишет <серва>/step/*.step и <серва>/stl/*.stl
 
 Серва: начало координат на оси вала в плоскости низа ушей, этой плоскостью она ложится на крепление. Z вверх по валу,
 провод выходит в +X. Качалка: начало на оси в плоскости верха плеч, гнездо вала снизу, плечи вдоль X.
@@ -10,16 +10,16 @@ python model.py mg90d sg90     пишет <серва>/step/*.step
 """
 import sys
 
-from build123d import (Align, Box, Color, Compound, Cone, Cylinder, Polygon, Pos, Rot, export_step, extrude)
+from build123d import Align, Box, Color, Compound, Cone, Cylinder, Polygon, Pos, Rot, extrude
 
 from geometry import ROOT, arms
+from export import save
 from sizes import load, sizes
 
 UP, DOWN = (Align.CENTER, Align.CENTER, Align.MIN), (Align.CENTER, Align.CENTER, Align.MAX)
 PURPLE, STEEL, DARK, WHITE, CABLE = (Color(0.35, 0.20, 0.55), Color(0.75, 0.75, 0.78), Color(0.10, 0.10, 0.11),
                                      Color(0.95, 0.95, 0.92), Color(0.85, 0.40, 0.10))
 FLOOR = 1.0                              # дно между гнездом вала и выемкой под винт, условно
-STAMP = "2026-01-01T00:00:00"            # одна дата, чтобы STEP не менялся, пока не поменялись размеры
 
 
 def named(shape, label, color):
@@ -130,14 +130,11 @@ def main(names):
     if not names or set(names) - set(known):
         sys.exit(f"укажите сервы из списка: {', '.join(known)}")
     for name in names:
-        folder = ROOT / name / "step"
-        folder.mkdir(exist_ok=True)
         for file, parts in models(name, data).items():
             for part in parts:
                 assert part.is_valid and len(part.solids()) == 1, f"{name} {file}: {part.label} не одно целое тело"
             shape = parts[0] if len(parts) == 1 else Compound(label=f"{name.upper()}_{file}", children=parts)
-            export_step(shape, str(folder / f"{name}_{file}.step"), timestamp=STAMP)
-        print("записаны", ", ".join(sorted(p.name for p in folder.glob("*.step"))))
+            save(shape, ROOT / name / "step" / f"{name}_{file}.step")
 
 
 if __name__ == "__main__":

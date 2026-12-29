@@ -1,6 +1,6 @@
-"""Модели камеры, передатчика и антенны по sizes.toml в STEP: макеты для проверки посадки и зазоров.
+"""Модели камеры, передатчика и антенны по sizes.toml в STEP и STL: макеты для проверки посадки и зазоров.
 
-python model.py ascent_lite_plus     пишет <комплект>/step/*.step
+python model.py ascent_lite_plus     пишет <комплект>/step/*.step и <комплект>/stl/*.stl
 
 Наружные размеры и место кнопки привязки взяты из справочника. Условно, без замеров: рёбра охлаждения, щели разъёмов и
 площадки питания на передатчике, форма тонкой части антенны. Кабелей здесь нет: их форма зависит от раскладки, длины и
@@ -9,17 +9,17 @@ python model.py ascent_lite_plus     пишет <комплект>/step/*.step
 import sys
 from pathlib import Path
 
-from build123d import Align, Axis, Box, Color, Cylinder, Pos, Rot, export_step, fillet
+from build123d import Align, Axis, Box, Color, Cylinder, Pos, Rot, fillet
 
 ROOT = Path(__file__).resolve().parent.parent                              # skills/fpv
-sys.path.insert(0, str(ROOT.parent.parent / "scripts"))                    # здесь sizes.py, он общий для всех скилов
+sys.path.insert(0, str(ROOT.parent.parent / "scripts"))                    # здесь общие sizes.py и export.py
 
+from export import save  # noqa: E402
 from sizes import load, sizes  # noqa: E402
 
 UP, DOWN = (Align.CENTER, Align.CENTER, Align.MIN), (Align.CENTER, Align.CENTER, Align.MAX)
 AHEAD = (Align.CENTER, Align.MIN, Align.CENTER)                            # от плоскости вперёд по Y
 GREY, DARK, BLACK = Color(0.45, 0.46, 0.48), Color(0.20, 0.20, 0.22), Color(0.08, 0.08, 0.08)
-STAMP = "2026-01-01T00:00:00"              # одна дата, чтобы STEP не менялся, пока не поменялись размеры
 
 
 def named(shape, label, color):
@@ -83,14 +83,11 @@ def main(names):
     if not names or set(names) - set(known):
         sys.exit(f"укажите комплекты из списка: {', '.join(known)}")
     for name in names:
-        folder = ROOT / name / "step"
-        folder.mkdir(exist_ok=True)
         for kind, build in (("camera", camera), ("vtx", vtx), ("antenna", antenna)):
             v = {k: row[0] for k, row in sizes(data[f"{kind}.{name}"]).items()}
             part = build(v, f"{kind.capitalize() if kind != 'vtx' else 'VTX'}_{name}")
             assert part.is_valid and len(part.solids()) == 1, f"{name} {kind}: не одно целое тело"
-            export_step(part, str(folder / f"{name}_{kind}.step"), timestamp=STAMP)
-        print("записаны", ", ".join(sorted(p.name for p in folder.glob("*.step"))))
+            save(part, ROOT / name / "step" / f"{name}_{kind}.step")
 
 
 if __name__ == "__main__":
