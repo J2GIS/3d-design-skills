@@ -1,6 +1,6 @@
 """Размеры всех деталей базы из файлов skills/<тип>/<модель>/sizes.toml. Общая для всех скилов.
 
-python sizes.py                   проверить файлы и показать список записей
+python sizes.py                   проверить файлы и таблицы в README, показать список записей
 python sizes.py servo.mg90d       одна запись, самые ненадёжные размеры сверху
 python sizes.py --compare ПУТЬ    чем копия записей в проекте отличается от базы, ПУТЬ это файл или папка с toml
 """
@@ -90,7 +90,9 @@ def main(args):
         return True
     for key, rec in data.items():
         print(f"{key:<26}{rec['title']}, размеров: {len(sizes(rec))}")
-    bad = problems(data)
+    from readme import stale                    # здесь, а не наверху: readme.py сам берёт размеры из этого файла
+
+    bad = problems(data) + stale(data)
     print("\n".join(bad) if bad else "Ошибок нет")
     return not bad
 
