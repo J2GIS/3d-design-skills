@@ -9,7 +9,7 @@ import sys
 import matplotlib.pyplot as plt
 
 from geometry import ROOT
-from horns import FILL, GREY, HUB, INK, TONES, Sheet, num, tone
+from sheet import FILL, GREY, HUB, INK, TONES, Sheet, num, tone
 from sizes import load, sizes
 
 WORDS = ("чёрным: замер, паспорт или подпись на чертеже", "синим: снято по пикселям с чертежа или фото",

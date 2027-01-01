@@ -63,6 +63,9 @@ HORN = [
     ("side_hole1_r side_hole_step side_holes", "Short bar holes: first / spacing / per side",
      "Отверстия короткого отрезка: первое / шаг / с каждой стороны"),
     ("hub_h", "Arm top to the hub bottom", "От верха плеч до низа втулки"),
+    ("ring_d ring_h", "Collar on top: Ø / height", "Воротник сверху: Ø / высота"),
+    ("rib_l rib_side_w rib_mid_w", "Ribs on top along the arms: length / side width / middle width",
+     "Рёбра сверху вдоль плеч: длина / ширина боковых / среднего"),
     ("above_tower", "Arm top above the servo tower", "Верх плеч над башенкой сервы"),
     ("screw_d recess_d", "Shaft screw hole / head recess, Ø", "Отверстие под винт вала / выемка под головку, Ø"),
 ]
@@ -177,6 +180,7 @@ def black(data, lang):
 
 def others(data, lang):
     return horns(data, lang, {"sg90_double": ("SG90, two-arm", "SG90, двухплечая"),
+                              "sg90_cross": ("SG90, cross", "SG90, крестовая"),
                               "es08ma_double": ("ES08MA, two-arm", "ES08MA, двухплечая")})
 
 

@@ -5,8 +5,9 @@ python model.py mg90d sg90     пишет <серва>/step/*.step и <серв�
 Серва: начало координат на оси вала в плоскости низа ушей, этой плоскостью она ложится на крепление. Z вверх по валу,
 провод выходит в +X. Качалка: начало на оси в плоскости верха плеч, гнездо вала снизу, плечи вдоль X.
 
-Наружные размеры взяты из справочника. Условно, без замеров: глубина гнезда вала, выемки под винт и резьбы в валу,
-форма головок винтов, провод. Фасок и скруглений корпуса нет, вал и гнездо гладкие, без шлицев. Нужен build123d.
+Наружные размеры взяты из справочника. Условно, без замеров: глубина гнезда вала и резьбы в валу, форма головок винтов,
+провод. Глубина выемки под винт тоже условная, если её нет в справочнике (recess_h). Фасок и скруглений корпуса нет, вал и
+гнездо гладкие, без шлицев. Нужен build123d.
 """
 import sys
 
@@ -61,7 +62,21 @@ def socket(h, v):
 
 def recess(h, v):
     """Глубина выемки под винт от верха воротника."""
-    return max(h["hub_h"] + h["ring_h"] - socket(h, v) - FLOOR, 0.3)
+    return h["recess_h"] if "recess_h" in h else max(h["hub_h"] + h["ring_h"] - socket(h, v) - FLOOR, 0.3)
+
+
+def ribs(h, arms):
+    """Рёбра сверху, от воротника вдоль плеч: по два у краёв и одно по оси. К концам они скосом сходят к плечу."""
+    end, flat, w, mid = h["rib_l"] / 2, h["rib_flat_l"] / 2, h["rib_side_w"], h["rib_mid_w"] / 2
+    slope = Rot(90, 0, 0) * extrude(Polygon((-end, 0), (end, 0), (flat, h["ring_h"]), (-flat, h["ring_h"]), align=None), 10, both=True)
+    for a in arms:
+        m = (a.w_hub - a.w_tip) / 2 / (a.round_r - a.r_hub)                      # край плеча: y = c - m * x
+        c = a.w_hub / 2 + m * a.r_hub
+        for s in (-1, 1):
+            edge = [(0, s * c), (end, s * (c - m * end)), (end, s * (c - m * end - w)), (0, s * (c - w))]
+            yield extrude(Polygon(*(a.turn(x, y) for x, y in edge), align=None), h["ring_h"], dir=(0, 0, 1)) & slope
+        edge = [(0, -mid), (end, -mid), (end, mid), (0, mid)]
+        yield extrude(Polygon(*(a.turn(x, y) for x, y in edge), align=None), h["ring_h"], dir=(0, 0, 1)) & slope
 
 
 def horn(kind, h, v, white, label):
@@ -79,6 +94,10 @@ def horn(kind, h, v, white, label):
                 h["slot_r1"] - h["slot_r0"], h["slot_w"], h["t"], align=DOWN)
         body = arm if body is None else body + arm
     body += Cylinder(h["hub_d"] / 2, h["hub_h"], align=DOWN) + Cylinder(h["ring_d"] / 2, h["ring_h"], align=UP)
+    if "rib_l" in h:                                                     # белые SG90: воротник шире втулки, вдоль плеч рёбра
+        body += Cylinder(h["ring_d"] / 2, h["t"], align=DOWN)
+        for rib in ribs(h, arms(kind, h)[:2]):
+            body += rib
     body -= Pos(0, 0, -h["hub_h"]) * Cylinder(v["spline_d"] / 2, socket(h, v), align=UP)
     body -= Pos(0, 0, h["ring_h"]) * Cylinder(h.get("recess_d", 4.6) / 2, recess(h, v), align=DOWN)
     body -= Pos(0, 0, h["ring_h"]) * Cylinder(h.get("screw_d", 2.5) / 2, h["hub_h"] + h["ring_h"], align=DOWN)

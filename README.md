@@ -13,7 +13,7 @@ mount or a camera bracket.
 |---|---|---|
 | **MG90D** | ✅ **verified by a human** on a real part: three horns, the tabs, the shaft position, the wire exit and the screws from the bag. Pockets for the two-arm and the cross horn are tested by printing. Body size and shaft height come from the manufacturer's table | [research](skills/servos/mg90d/research.md) |
 | **MG90S** | from sources only. In photos its horns are almost the same as the MG90D ones | [research](skills/servos/mg90s/research.md) |
-| **SG90** | from sources only. The white horn is scaled off a photo | [research](skills/servos/sg90/research.md) |
+| **SG90** | the servo is from sources only. ✅ **The white horns are verified by a human:** the two-arm and the cross horn are measured with a caliper, checked against a photo and tried in printed test pockets | [research](skills/servos/sg90/research.md) |
 | **EMAX ES08MA** | from sources only. It has horns of its own, scaled off a photo | [research](skills/servos/es08ma/research.md) |
 | **Walksnail Ascent Lite+** | assembled on printed parts. Mounting with the stock screws is tested by printing, the screw head is measured. Overall sizes and hole spacing come from the datasheet, the rest is scaled off Caddx photos | [research](skills/fpv/ascent_lite_plus/research.md) |
 
@@ -105,6 +105,7 @@ differences: the arms of the two-arm horn are 5.25 mm wide at the hub, and the s
 | Short bar width `side_w` | – | – | **3.6**<br><sub>3.5–3.7,&nbsp;caliper</sub> |
 | Short bar holes: first / spacing / per side `side_hole1_r` `side_hole_step` `side_holes` | – | – | 4.4&nbsp;/&nbsp;1.95&nbsp;/&nbsp;2<br><sub>4.3–4.5&nbsp;/&nbsp;1.9–2.05&nbsp;/&nbsp;2, own&nbsp;photo</sub> |
 | Arm top to the hub bottom `hub_h` | 5.4<br><sub>4.9–5.9,&nbsp;similar</sub> | 5.4<br><sub>4.9–5.9,&nbsp;own&nbsp;photo</sub> | 5.4<br><sub>4.9–5.9,&nbsp;similar</sub> |
+| Collar on top: Ø / height `ring_d` `ring_h` | 6.7&nbsp;/&nbsp;0.4<br><sub>6.6–7.0&nbsp;/&nbsp;0.2–0.6, similar</sub> | 6.7&nbsp;/&nbsp;**0.4**<br><sub>6.6–7.0&nbsp;/&nbsp;0.2–0.6, photo&nbsp;/&nbsp;caliper</sub> | 6.7&nbsp;/&nbsp;0.4<br><sub>6.6–7.0&nbsp;/&nbsp;0.2–0.6, similar</sub> |
 | Arm top above the servo tower `above_tower` | 5.7<br><sub>5.0–6.3,&nbsp;similar</sub> | 5.7<br><sub>5.0–6.3,&nbsp;similar</sub> | 5.7<br><sub>5.0–6.3,&nbsp;similar</sub> |
 | Shaft screw hole / head recess, Ø `screw_d` `recess_d` | 2.5&nbsp;/&nbsp;4.6<br><sub>2.3–2.7&nbsp;/&nbsp;4.4–4.8, photo</sub> | 2.5&nbsp;/&nbsp;4.6<br><sub>2.3–2.7&nbsp;/&nbsp;4.4–4.8, photo</sub> | 2.5&nbsp;/&nbsp;4.6<br><sub>2.3–2.7&nbsp;/&nbsp;4.4–4.8, photo</sub> |
 | Model | [STEP](skills/servos/mg90d/step/mg90d_horn_single.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/mg90d/stl/mg90d_horn_single.stl) | [STEP](skills/servos/mg90d/step/mg90d_horn_double.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/mg90d/stl/mg90d_horn_double.stl) | [STEP](skills/servos/mg90d/step/mg90d_horn_cross.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/mg90d/stl/mg90d_horn_cross.stl) |
@@ -117,28 +118,42 @@ To check your own horn, print [horns.pdf](skills/servos/mg90d/horns.pdf) at 100 
 
 ### SG90 and ES08MA horns
 
-These two are not measured yet, so check yours with a caliper before a tight fit. The white SG90 horn only looks like the
-black ones: it does not go into a pocket made for the MG90D.
+The white SG90 horns are measured: the outline with a caliper, the holes and the shape of the ribs on a photo over a millimetre
+grid. Count the holes on yours first: a shorter horn, about 32 mm long with six holes 2 mm apart, is sold as SG90 too. The white
+horns only look like the black ones and do not go into a pocket made for the MG90D. The ES08MA horn is not measured yet, check
+yours with a caliper before a tight fit.
 
 <!-- sizes: other_horns -->
 
-| Size, mm | SG90, two-arm | ES08MA, two-arm |
-| --- | --- | --- |
-| Length, end to end `len` | 31.9<br><sub>30.8–32.4,&nbsp;photo</sub> | 55.0<br><sub>52.0–58.0,&nbsp;photo</sub> |
-| Hub, Ø `hub_d` | 7.1<br><sub>6.7–7.4,&nbsp;photo</sub> | 7.2<br><sub>6.8–7.4,&nbsp;photo</sub> |
-| Arm width at the hub `w_hub` | 5.35<br><sub>5.0–5.6,&nbsp;photo</sub> | 5.4<br><sub>5.2–5.6,&nbsp;photo</sub> |
-| Arm width at the tip `w_tip` | 4.0<br><sub>3.7–4.3,&nbsp;photo</sub> | 3.7<br><sub>3.5–3.9,&nbsp;photo</sub> |
-| Arm thickness `t` | 1.4<br><sub>1.3–1.6,&nbsp;typical</sub> | 1.75<br><sub>1.5–1.8,&nbsp;scaled</sub> |
-| Axis to the first hole `hole1_r` | 4.5<br><sub>4.3–4.7,&nbsp;photo</sub> | – |
-| Between the holes `hole_step` | 2.0<br><sub>1.9–2.1,&nbsp;photo</sub> | – |
-| Holes in an arm `holes` | 6<br><sub>6,&nbsp;photo</sub> | – |
-| Holes, Ø `hole_d` | 1.0<br><sub>0.8–1.2,&nbsp;photo</sub> | – |
-| Slot instead of holes: width / start / end from the axis `slot_w` `slot_r0` `slot_r1` | – | 2.0&nbsp;/&nbsp;3.6&nbsp;/&nbsp;13.5<br><sub>1.4–2.1&nbsp;/&nbsp;3.4–4.3&nbsp;/&nbsp;12.5–14.0, photo</sub> |
-| Arm top to the hub bottom `hub_h` | 4.4<br><sub>4.0–4.5,&nbsp;typical</sub> | 3.7<br><sub>3.5–4.0,&nbsp;scaled</sub> |
-| Arm top above the servo tower `above_tower` | 4.8<br><sub>3.5–5.0,&nbsp;scaled</sub> | 4.7<br><sub>4.5–4.9,&nbsp;scaled</sub> |
-| Model | [STEP](skills/servos/sg90/step/sg90_horn_double.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/sg90/stl/sg90_horn_double.stl) | [STEP](skills/servos/es08ma/step/es08ma_horn_double.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/es08ma/stl/es08ma_horn_double.stl) |
+| Size, mm | SG90, two-arm | SG90, cross | ES08MA, two-arm |
+| --- | --- | --- | --- |
+| Length, end to end `len` | **36.0**<br><sub>35.7–36.1,&nbsp;caliper</sub> | **35.9**<br><sub>35.6–36.0,&nbsp;caliper</sub> | 55.0<br><sub>52.0–58.0,&nbsp;photo</sub> |
+| Axis to the tip, long / opposite arm `long_r` `short_r` | – | 17.95&nbsp;/&nbsp;17.95<br><sub>17.8–18.1&nbsp;/&nbsp;17.8–18.1, own&nbsp;photo</sub> | – |
+| Hub, Ø `hub_d` | **7.2**<br><sub>7.1–7.3,&nbsp;caliper</sub> | **7.1**<br><sub>7.0–7.2,&nbsp;caliper</sub> | 7.2<br><sub>6.8–7.4,&nbsp;photo</sub> |
+| Arm width at the hub `w_hub` | **6.35**<br><sub>6.15–6.4,&nbsp;caliper</sub> | **6.6**&nbsp;/&nbsp;6.6<br><sub>6.4–6.65&nbsp;/&nbsp;6.4–6.65, caliper&nbsp;/&nbsp;own&nbsp;photo</sub> | 5.4<br><sub>5.2–5.6,&nbsp;photo</sub> |
+| Arm width at the tip `w_tip` | **3.95**<br><sub>3.8–4.05,&nbsp;caliper</sub> | **4.75**<br><sub>4.55–4.85,&nbsp;caliper</sub> | 3.7<br><sub>3.5–3.9,&nbsp;photo</sub> |
+| Arm thickness `t` | **2.0**<br><sub>1.9–2.1,&nbsp;caliper</sub> | **2.0**<br><sub>1.9–2.1,&nbsp;caliper</sub> | 1.75<br><sub>1.5–1.8,&nbsp;scaled</sub> |
+| Axis to the first hole `hole1_r` | 6.0<br><sub>5.9–6.1,&nbsp;own&nbsp;photo</sub> | 6.0&nbsp;/&nbsp;6.0<br><sub>5.9–6.1&nbsp;/&nbsp;5.9–6.1, own&nbsp;photo</sub> | – |
+| Between the holes `hole_step` | 2.5<br><sub>2.45–2.55,&nbsp;own&nbsp;photo</sub> | 2.5<br><sub>2.45–2.55,&nbsp;own&nbsp;photo</sub> | – |
+| Holes in an arm `holes` | 5<br><sub>5,&nbsp;own&nbsp;photo</sub> | 5&nbsp;/&nbsp;5<br><sub>5&nbsp;/&nbsp;5, own&nbsp;photo</sub> | – |
+| Holes, Ø `hole_d` | 1.2<br><sub>1.1–1.3,&nbsp;own&nbsp;photo</sub> | 1.2<br><sub>1.1–1.3,&nbsp;own&nbsp;photo</sub> | – |
+| Slot instead of holes: width / start / end from the axis `slot_w` `slot_r0` `slot_r1` | – | – | 2.0&nbsp;/&nbsp;3.6&nbsp;/&nbsp;13.5<br><sub>1.4–2.1&nbsp;/&nbsp;3.4–4.3&nbsp;/&nbsp;12.5–14.0, photo</sub> |
+| Short bar, end to end `side_len` | – | **18.8**<br><sub>18.6–18.9,&nbsp;caliper</sub> | – |
+| Short bar width `side_w` | – | **3.8**<br><sub>3.6–3.85,&nbsp;caliper</sub> | – |
+| Short bar holes: first / spacing / per side `side_hole1_r` `side_hole_step` `side_holes` | – | 5.0&nbsp;/&nbsp;2.5&nbsp;/&nbsp;2<br><sub>4.9–5.1&nbsp;/&nbsp;2.4–2.6&nbsp;/&nbsp;2, own&nbsp;photo</sub> | – |
+| Arm top to the hub bottom `hub_h` | **4.2**<br><sub>4.1–4.4,&nbsp;caliper</sub> | 4.2<br><sub>4.1–4.4,&nbsp;similar</sub> | 3.7<br><sub>3.5–4.0,&nbsp;scaled</sub> |
+| Collar on top: Ø / height `ring_d` `ring_h` | **7.4**&nbsp;/&nbsp;**0.8**<br><sub>7.2–7.5&nbsp;/&nbsp;0.7–0.9, caliper</sub> | **7.4**&nbsp;/&nbsp;0.8<br><sub>7.2–7.5&nbsp;/&nbsp;0.7–0.9, caliper&nbsp;/&nbsp;similar</sub> | 5.7&nbsp;/&nbsp;0.8<br><sub>5.4–7.2&nbsp;/&nbsp;0.6–0.9, scaled</sub> |
+| Ribs on top along the arms: length / side width / middle width `rib_l` `rib_side_w` `rib_mid_w` | **9.7**&nbsp;/&nbsp;**0.7**&nbsp;/&nbsp;**0.5**<br><sub>9.5–10.0&nbsp;/&nbsp;0.6–0.8&nbsp;/&nbsp;0.4–0.6, caliper</sub> | **9.7**&nbsp;/&nbsp;**0.7**&nbsp;/&nbsp;**0.5**<br><sub>9.5–10.0&nbsp;/&nbsp;0.6–0.8&nbsp;/&nbsp;0.4–0.6, caliper</sub> | – |
+| Arm top above the servo tower `above_tower` | 4.5<br><sub>3.5–5.0,&nbsp;similar</sub> | 4.5<br><sub>3.5–5.0,&nbsp;similar</sub> | 4.7<br><sub>4.5–4.9,&nbsp;scaled</sub> |
+| Shaft screw hole / head recess, Ø `screw_d` `recess_d` | 2.3&nbsp;/&nbsp;4.7<br><sub>2.1–2.4&nbsp;/&nbsp;4.6–5.1, own&nbsp;photo</sub> | 2.3&nbsp;/&nbsp;4.9<br><sub>2.2–2.4&nbsp;/&nbsp;4.8–5.0, own&nbsp;photo</sub> | – |
+| Model | [STEP](skills/servos/sg90/step/sg90_horn_double.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/sg90/stl/sg90_horn_double.stl) | [STEP](skills/servos/sg90/step/sg90_horn_cross.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/sg90/stl/sg90_horn_cross.stl) | [STEP](skills/servos/es08ma/step/es08ma_horn_double.step)&nbsp;·&nbsp;[3D&nbsp;view](skills/servos/es08ma/stl/es08ma_horn_double.stl) |
 
 <!-- /sizes -->
+
+<img src="https://raw.githubusercontent.com/J2GIS/3d-design-skills/main/skills/measure-part/example/sg90_horns.png" width="800" alt="White SG90 servo horn dimensions in mm: two-arm and cross horn with ribs, collar and hole positions">
+
+The drawing shows the caliper readings. The jaws were pressed against the collar, 2.2 mm from the axis, so `w_hub` on it is
+0.2–0.25 mm larger than in the table, where it is the width at the edge of the hub.
 
 ## Walksnail Ascent Lite+ dimensions: camera, VTX, antenna
 
@@ -210,6 +225,9 @@ Bambu Lab A1, PETG, 0.4 mm nozzle, 0.2 mm layers.
 - **Pocket for a black MG90D horn,** two-arm or cross: the outline of the arms plus 0.2 mm on the width, 0.1 mm on each side.
   It is 2.2 mm deep for 2.0 mm arms. Small vertical ribs in the walls are crushed when the horn goes in, it clicks and has no
   play. [The whole recipe](skills/servos/SKILL.md#как-крепить-деталь-к-качалке), in Russian.
+- **Pocket for a white SG90 horn:** the same outline, plus 0.2 mm on the width for the two-arm horn and plus 0.05 mm for the
+  cross one. Ribs and a collar 0.8 mm high stand on top of these horns. If that side faces the floor of the pocket, the collar
+  needs a hole and every rib a groove, or the horn stands on its ribs.
 - **Screws through the horn:** drill its holes to 2.1 mm where the screws go, and use M2×6 into 1.7 mm holes in the plastic.
   M2×4 is short for this, it gets only 2 mm of plastic.
 - **VTX wall:** 2.0 mm of plastic under the head of the stock M2×4 screw, 2.1 mm at most, and a plain 2.4 mm hole. Through
@@ -244,7 +262,9 @@ If a fit depends on a photo, a similar part or a typical value, measure yours fi
 sources and what they disagree about are in the `research.md` of each part.
 
 Got one of these parts and a caliper? [Open an issue](https://github.com/J2GIS/3d-design-skills/issues) with what you measured,
-most of all for the SG90 and ES08MA horns.
+most of all for the ES08MA horns and the SG90 itself. For the horns there is an
+[A4 sheet to fill in](skills/measure-part/example/sg90_horns_blank.pdf), in Russian: the arrows show where to measure, the names
+are the ones from the tables.
 
 ## Claude Code plugin
 
@@ -253,16 +273,18 @@ claude plugin marketplace add J2GIS/3d-design-skills
 claude plugin install 3d-design-skills@j2gis
 ```
 
-There are two skills, [servos](skills/servos/SKILL.md) and [fpv](skills/fpv/SKILL.md). They start by themselves when you talk
-about servos or the FPV kit, or by the commands `/3d-design-skills:servos` and `/3d-design-skills:fpv`. The skills are written
-in Russian.
+There are three skills. [servos](skills/servos/SKILL.md) and [fpv](skills/fpv/SKILL.md) give the sizes,
+[measure-part](skills/measure-part/SKILL.md) helps to take them from a new part: Claude looks up what is known about it, draws it
+with a name on every size, gives you a form for the caliper readings, checks them against a photo on a printed millimetre grid
+and makes a test piece. They start by themselves when you talk about it, or by the commands `/3d-design-skills:servos`, `/3d-design-skills:fpv` and `/3d-design-skills:measure-part`. The
+skills are written in Russian.
 
 ## Repository layout
 
 One skill per type of part, one folder per model inside it:
 
 ```
-scripts/           shared: checks the sizes, fills the README tables, writes STEP and STL
+scripts/           shared: checks the sizes, fills the README tables, draws, writes STEP and STL
 skills/<type>/
   SKILL.md         common rules and a table, Claude picks the folder by it
   scripts/         models and drawings from the sizes
@@ -274,7 +296,8 @@ skills/<type>/
 ```
 
 Servos also have a drawing, `servo.png`. A new type, motors or boards for example, is a new folder in `skills` with its own
-`SKILL.md`.
+`SKILL.md`. There are no sizes in `skills/measure-part`: it holds the way to measure a part, the scripts for the sheet and the
+form, and an example.
 
 `sizes.toml` comes first, the tables, drawings and models are made from it. After a change there:
 

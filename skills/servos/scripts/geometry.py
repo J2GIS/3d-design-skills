@@ -39,7 +39,7 @@ def arms(kind, h):
         holes = [h.get(k, 0) for k in ("hole1_r", "hole_step", "holes", "hole_d")]       # у ES08MA вместо отверстий прорезь
         return [Arm(a, h["len"] / 2, h["w_hub"], h["w_tip"], r, *holes) for a in (0, 180)]
     side = [Arm(a, h["side_len"] / 2, h["side_w"], h["side_w"], r, h["side_hole1_r"], h["side_hole_step"],
-                h["side_holes"], h["hole_d"]) for a in (90, 270)]
+                h["side_holes"], h.get("side_hole_d", h["hole_d"])) for a in (90, 270)]
     return [Arm(0, h["short_r"], h["short_w_hub"], h["w_tip"], r, h["short_hole1_r"], h["hole_step"],
                 h["short_holes"], h["hole_d"]),
             Arm(180, h["long_r"], h["long_w_hub"], h["w_tip"], r, h["long_hole1_r"], h["hole_step"],
